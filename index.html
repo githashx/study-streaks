@@ -109,6 +109,24 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-grad
 .dur select{border:1.5px solid var(--line);background:var(--bg);border-radius:14px;padding:0 8px;color:inherit}
 .tile.done select{background:color-mix(in srgb,var(--t) 16%,transparent);border-color:transparent;color:var(--t)}
 option{color:#17142e;background:#fff}
+.tile{box-shadow:var(--sh),inset 0 5px 0 var(--c)}
+.tile .chk{border-color:color-mix(in srgb,var(--c) 45%,var(--line))}
+.tile.done{background:color-mix(in srgb,var(--c) 12%,var(--card));border-color:var(--c);color:var(--ink)}
+.tile.done .chk{background:var(--c);color:var(--t);border-color:var(--c)}
+.tile.done .dot{background:var(--c)}.tile.done .pills span{background:color-mix(in srgb,var(--c) 18%,transparent)}
+.tile.done input,.tile.done select{background:var(--card);border-color:color-mix(in srgb,var(--c) 45%,var(--line));color:var(--ink)}
+.tile.done input::placeholder{color:var(--mute);opacity:1}
+.tile.done .spark i{background:color-mix(in srgb,var(--c) 22%,var(--cell))}.tile.done .spark i.on{background:var(--c)}
+.tile>.row:last-child{flex-wrap:wrap}.tile>.row:last-child input[type=text]{flex:1;min-width:130px}
+.srow{padding:14px 0;border-top:1px solid var(--line)}.srow .row{margin-bottom:10px}.dot2{width:14px;height:14px;border-radius:50%;background:var(--c);flex:none}
+.sws{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.sw2{width:30px;height:30px;border-radius:50%;background:var(--s);border:3px solid var(--card);box-shadow:0 0 0 1.5px var(--line);padding:0;position:relative;display:grid;place-items:center;cursor:pointer}
+.sw2.on{box-shadow:0 0 0 2.5px var(--ink)}.sw2.cust{background:conic-gradient(#f66,#fc4,#6d6,#4cf,#a6f,#f66)}.sw2.cust.on{background:var(--s)}
+.sw2 input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}.sw2 span{font-weight:800;color:#fff;pointer-events:none;text-shadow:0 0 3px #0008}
+.rank{display:flex;gap:12px;align-items:center;margin:0 0 16px}.rank .row{font-size:14px;margin-bottom:6px}.emb svg,.rg svg{display:block;width:48px;height:48px}
+.ladder{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:10px}
+.rg{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px;border-radius:18px;border:1.5px dashed var(--line);filter:grayscale(1);opacity:.55;font-size:14px}
+.rg.done{filter:none;opacity:.9;border-style:solid}.rg.now{filter:none;opacity:1;border:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--card))}
 </style>
 </head>
 <body>
@@ -143,10 +161,10 @@ check:ic('<path d="M20 6 9 17l-5-5" stroke-width="3.2"/>'),
 book:ic('<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>'),
 moon:ic('<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>')};
 function levelInfo(){let c=0,m=0;Object.values(S.data.logs).forEach(l=>Object.values(l||{}).forEach(v=>{c++;m+=v.m||0}));const xp=c*10+Math.floor(m/5),lv=Math.floor(Math.sqrt(xp/40))+1,lo=(lv-1)**2*40,hi=lv**2*40;
-return{lv,m,pct:Math.round((xp-lo)/(hi-lo)*100),need:hi-xp,t:['Rookie','Learner','Scholar','Achiever','Expert','Master','Legend'][Math.min(6,lv-1)]}}
+return{xp,lv,m,pct:Math.round((xp-lo)/(hi-lo)*100),need:hi-xp,t:['Rookie','Learner','Scholar','Achiever','Expert','Master','Legend'][Math.min(6,lv-1)]}}
 const levelBar=()=>{const i=levelInfo();return `<div class="lvl"><div class="row sp"><b>Level ${i.lv} · ${i.t}</b><span class="mute">${i.need} XP to level ${i.lv+1}</span></div><div class="bar"><i style="width:${i.pct}%"></i></div></div>`};
 const badgesHTML=()=>{const o=longestStreak(overallDates()),i=levelInfo(),h=i.m/60;
-const B=[['3-day streak',o>=3],['7-day streak',o>=7],['30-day streak',o>=30],['100-day streak',o>=100],['10 hours logged',h>=10],['50 hours logged',h>=50],['Level 5',i.lv>=5],['3 subjects in a day',Object.values(S.data.logs).some(l=>Object.keys(l||{}).length>=3)]];
+const B=[['3-day streak',o>=3],['7-day streak',o>=7],['30-day streak',o>=30],['100-day streak',o>=100],['10 hours logged',h>=10],['50 hours logged',h>=50],['Gold rank',rankInfo(i.xp).i>=2],['3 subjects in a day',Object.values(S.data.logs).some(l=>Object.keys(l||{}).length>=3)]];
 return `<div class="badges">${B.map(([n,ok])=>`<div class="bdg ${ok?'on':''}">${ICON.trophy}<span>${n}</span></div>`).join('')}</div>`};
 const spark=id=>{const d=subDates(id);return `<div class="spark">${[...Array(14)].map((_,i)=>`<i class="${d.has(key(addDays(new Date(),i-13)))?'on':''}"></i>`).join('')}</div>`};
 const ACCENTS={indigo:['#5b3df5','#8c78ff'],emerald:['#0b8a5d','#3fd6a0'],sunset:['#e5532d','#ff8a5c'],ocean:['#0b6fc0','#4db8ff'],rose:['#d6336c','#ff6fa0']};
@@ -169,6 +187,16 @@ function settingsView(){
 <div class="seg">${['auto','light','dark'].map(m=>`<button class="${th===m?'on':''}" data-a="mode2" data-id="${m}">${m[0].toUpperCase()+m.slice(1)}</button>`).join('')}</div>
 <div class="mute lbl">Accent color</div><div class="sw">${Object.entries(ACCENTS).map(([k,v])=>`<button class="${ac===k?'on':''}" style="--s:${v[0]}" data-a="accent" data-id="${k}" aria-label="${k}" title="${k}"></button>`).join('')}</div></div>
 <div class="card" style="margin-top:16px"><h2 style="margin-bottom:14px">Account</h2><div class="row" style="flex-wrap:wrap"><button class="btn ghost" data-a="csv">Export history (CSV)</button><button class="btn ghost" data-a="out">Sign out</button></div></div>`}
+const RANKS=[['Bronze',0,'#b9783f'],['Silver',150,'#8f9bab'],['Gold',400,'#e0a800'],['Platinum',900,'#2fb8b0'],['Diamond',1800,'#3b8cf6'],['Master',3500,'#a14cf0'],['Legend',7000,'#ff5a3d']];
+function rankInfo(xp){let i=0;RANKS.forEach((r,j)=>{if(xp>=r[1])i=j});const [n,lo,c]=RANKS[i],nx=RANKS[i+1];
+  if(!nx)return{i,n,c,div:'★',label:n,pct:100,need:0,next:'',score:i*3+2};
+  const st=(nx[1]-lo)/3,d=Math.min(2,Math.floor((xp-lo)/st)),lo2=lo+d*st;
+  return{i,n,c,div:['III','II','I'][d],label:n+' '+['III','II','I'][d],pct:Math.round((xp-lo2)/st*100),need:Math.ceil(lo2+st-xp),next:d===2?nx[0]+' III':n+' '+['II','I'][d],score:i*3+d}}
+const emblem=(c,t)=>`<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 2 42 9v14c0 11-8 19-18 23C14 42 6 34 6 23V9z" fill="${c}"/><path d="M24 7 37 12v11c0 8.500-6 14.500-13 18-7-3.500-13-9.500-13-18V12z" fill="#fff" fill-opacity=".22"/><text x="24" y="30" text-anchor="middle" font-size="15" font-weight="800" fill="#fff" font-family="Bricolage Grotesque,sans-serif">${t}</text></svg>`;
+const rankBar=()=>{const r=rankInfo(levelInfo().xp);return `<div class="rank"><div class="emb">${emblem(r.c,r.div)}</div><div style="flex:1"><div class="row sp"><b>${r.label}</b><span class="mute">${r.next?r.need+' XP to '+r.next:'Top rank reached'}</span></div><div class="bar"><i style="width:${r.pct}%;background:${r.c}"></i></div></div></div>`};
+const rankLadder=()=>{const r=rankInfo(levelInfo().xp);return `<div class="card" style="margin-bottom:16px"><div class="row sp" style="margin-bottom:12px;flex-wrap:wrap"><h2>Ranks</h2><span class="mute">+10 XP per subject · +1 XP per 5 min</span></div><div class="ladder">${RANKS.map((x,j)=>`<div class="rg ${j===r.i?'now':j<r.i?'done':''}">${emblem(x[2],j===6?'★':'')}<b>${x[0]}</b><span class="mute">${x[1]} XP</span></div>`).join('')}</div></div>`};
+const PALETTE=['#3b6cf6','#0ea5e9','#0e9aa7','#1fa971','#84b51a','#e0a800','#e08a00','#e5603a','#e5484d','#d6409f','#8e4ec6','#6b7280'];
+const swatches=(id,cur)=>`<div class="sws">${PALETTE.map(c=>`<button type="button" class="sw2 ${c===cur?'on':''}" style="--s:${c}" data-a="pick" data-id="${id}" data-c="${c}" aria-label="Color ${c}"></button>`).join('')}<label class="sw2 cust ${PALETTE.includes(cur)?'':'on'}" style="--s:${cur}" title="Custom color"><input type="color" value="${cur}" data-a="color" data-id="${id}" aria-label="Custom color"><span>+</span></label></div>`;
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2400)}
 
 function currentStreak(set){let d=new Date();if(!set.has(key(d)))d=addDays(d,-1);let n=0;while(set.has(key(d))){n++;d=addDays(d,-1)}return n}
@@ -182,7 +210,7 @@ const ref=()=>db.collection('users').doc(S.user.uid);
 
 auth.onAuthStateChanged(u=>{
   S.user=u;if(S.unsub){S.unsub();S.unsub=null}
-  if(!u){S.data=null;S.shown=null;return render()}
+  if(!u){S.data=null;S.shown=null;S.rs=null;return render()}
   S.unsub=ref().onSnapshot(async snap=>{
     if(!snap.exists){
       const logs={};
@@ -258,9 +286,9 @@ function todayView(){
 <div class="row sp"><div><div class="row"><span class="dot"></span><h3>${esc(s.name)}</h3></div>
 <div class="pills" style="margin-top:8px"><span>${ICON.flame} ${currentStreak(set)} now</span><span>${ICON.trophy} ${longestStreak(set)} best</span></div><div style="margin-top:12px">${spark(s.id)}</div></div>
 <button class="chk" data-a="tog" data-id="${s.id}" aria-pressed="${!!d.done}" aria-label="Mark ${esc(s.name)} done">${d.done?ICON.check:''}</button></div>
-${d.done?`<div class="row"><div class="dur"><input type="number" min="0" step="any" placeholder="Time" aria-label="Time studied" data-f="v" data-id="${s.id}" value="${esc(d.v)}"><select data-f="u" data-id="${s.id}" aria-label="Unit"><option value="m"${d.u!=='h'?' selected':''}>min</option><option value="h"${d.u==='h'?' selected':''}>hr</option></select></div><input type="text" placeholder="What did you cover?" data-f="n" data-id="${s.id}" value="${esc(d.n)}"></div>`:''}</div>`}).join('');
+${d.done?`<div class="row"><div class="dur"><input type="number" min="0" step="any" placeholder="Time" aria-label="Time studied" data-f="v" data-id="${s.id}" value="${esc(d.v)}"><select data-f="u" data-id="${s.id}" aria-label="Unit"><option value="m"${d.u!=='h'?' selected':''}>min</option><option value="h"${d.u==='h'?' selected':''}>hr</option></select></div><input type="text" placeholder="Topics covered" data-f="n" data-id="${s.id}" value="${esc(d.n)}"></div>`:''}</div>`}).join('');
   return `<div class="card hero"><div class="ringbox ${o.has(TODAY())?'lit':''}">${ring(subs,dn)}<div class="ctr"><span class="fl">${ICON.flame}</span><span class="num big" id="cnt" data-to="${cur}">${cur}</span><span class="mute">day streak</span></div></div>
-<div><div class="mute">${gr}, ${esc(nm)}</div><h1>${msg}</h1><div class="mute">${n} of ${subs.length} subjects today · best ever ${longestStreak(o)} days</div>${weekStrip()}${levelBar()}
+<div><div class="mute">${gr}, ${esc(nm)}</div><h1>${msg}</h1><div class="mute">${n} of ${subs.length} subjects today · best ever ${longestStreak(o)} days</div>${weekStrip()}${rankBar()}
 <button class="btn" style="width:100%;font-size:17px" data-a="submit">Submit today's study</button></div></div>
 <div class="grid">${tiles}</div>`}
 
@@ -278,15 +306,14 @@ function heatView(){
   const wk=[...Array(7)].filter((_,i)=>overallDates().has(key(addDays(new Date(),-i)))).length;
   const recent=Object.keys(logs).sort().reverse().slice(0,8).map(k=>`<div class="row" style="align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)"><b style="min-width:92px">${k}</b><div>${Object.entries(logs[k]||{}).map(([id,v])=>{const s=subs.find(x=>x.id===id);return s?`<div><span style="color:${s.color}">●</span> ${esc(s.name)}${v.m?` · ${fmt(v.m)}`:''}${v.n?` — <span class="mute">${esc(v.n)}</span>`:''}</div>`:''}).join('')}</div></div>`).join('');
   return `<div class="stats"><div class="card"><span class="num">${days}</span><span class="mute">days studied</span></div><div class="card"><span class="num">${Math.round(mins/60*10)/10}h</span><span class="mute">time logged</span></div><div class="card"><span class="num">${wk}/7</span><span class="mute">this week</span></div></div>
-${badgesHTML()}<div class="card"><h2 style="margin-bottom:12px">Last 16 weeks</h2><div class="chips">${chips}</div><div class="hm">${cells}</div></div>
+${rankLadder()}${badgesHTML()}<div class="card"><h2 style="margin-bottom:12px">Last 16 weeks</h2><div class="chips">${chips}</div><div class="hm">${cells}</div></div>
 <div class="card" style="margin-top:16px"><h2 style="margin-bottom:8px">Recent days</h2>${recent||'<p class="mute">Nothing logged yet. Submit today\'s study to start your history.</p>'}</div>`}
 
 function subjectsView(){
-  const rows=S.data.subjects.map(s=>`<div class="row" style="padding:10px 0;border-top:1px solid var(--line)">
-<input type="color" value="${s.color}" data-a="color" data-id="${s.id}" aria-label="Color for ${esc(s.name)}"><input type="text" value="${esc(s.name)}" data-a="rename" data-id="${s.id}" aria-label="Subject name">
-<button class="btn ghost sm" data-a="del" data-id="${s.id}">Remove</button></div>`).join('');
-  return `<div class="card"><h2 style="margin-bottom:8px">Subjects</h2>${rows}
-<form class="row" id="addf" style="margin-top:14px"><input type="color" id="nc" value="${COLORS[S.data.subjects.length%COLORS.length]}"><input type="text" id="nn" placeholder="New subject, e.g. Economics" required><button class="btn" type="submit">Add</button></form></div>
+  const nc=S.newColor||PALETTE[S.data.subjects.length%PALETTE.length];
+  const rows=S.data.subjects.map(x=>`<div class="srow" style="--c:${x.color}"><div class="row"><span class="dot2"></span><input type="text" value="${esc(x.name)}" data-a="rename" data-id="${x.id}" aria-label="Subject name"><button class="btn ghost sm" data-a="del" data-id="${x.id}">Remove</button></div>${swatches(x.id,x.color)}</div>`).join('');
+  return `<div class="card"><h2 style="margin-bottom:4px">Subjects</h2><p class="mute" style="margin:0 0 8px">${S.data.subjects.length} subjects · add as many as you like</p>${rows}</div>
+<div class="card" style="margin-top:16px"><h2 style="margin-bottom:12px">Add a subject</h2><form id="addf"><div class="row"><input type="text" id="nn" placeholder="e.g. Economics" value="${esc(S.newName||'')}" required><button class="btn" type="submit">Add</button></div>${swatches('new',nc)}</form></div>
 <div class="card" style="margin-top:16px"><h2 style="margin-bottom:8px">Daily goal</h2><div class="row" style="flex-wrap:wrap"><span>Count a day toward the streak after</span><input type="number" id="md" min="1" max="${S.data.subjects.length}" value="${S.data.minDaily||1}" style="width:76px"><span>subject(s)</span></div></div>`}
 
 function appView(){
@@ -301,6 +328,7 @@ function render(){
   const a=document.activeElement,keep=a&&a.id?a.id:null,pos=a&&a.selectionStart;
   $('#app').innerHTML=!S.user?authView():!S.data?'<div class="sk"></div><div class="sk" style="height:140px"></div>':appView();
   const k=(S.user?S.user.uid:'')+S.tab;if(S._k!==k){S._k=k;const A=$('#app');A.classList.add('enter');setTimeout(()=>A.classList.remove('enter'),1000)}
+  if(S.data){const r=rankInfo(levelInfo().xp);if(S.rs!=null&&r.score>S.rs){confetti();toast('Rank up! You are now '+r.label)}S.rs=r.score}
   const c=$('#cnt');if(c)countUp(c,+c.dataset.to);
   if(keep){const e=document.getElementById(keep);if(e){e.focus();try{e.setSelectionRange(pos,pos)}catch(_){}}}
 }
@@ -309,7 +337,7 @@ document.addEventListener('submit',e=>{
   e.preventDefault();
   if(e.target.id==='af')submitAuth(false);
   if(e.target.id==='nf'){ref().update({name:$('#dn').value.trim().slice(0,30)});toast('Name saved')}
-  if(e.target.id==='addf'){const n=$('#nn').value.trim();if(n)saveSubjects([...S.data.subjects,{id:uid(),name:n,color:$('#nc').value}])}
+  if(e.target.id==='addf'){const n=$('#nn').value.trim();if(n){saveSubjects([...S.data.subjects,{id:uid(),name:n,color:S.newColor||PALETTE[S.data.subjects.length%PALETTE.length]}]);S.newName='';S.newColor=null;toast('Subject added')}}
 });
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
@@ -318,17 +346,19 @@ document.addEventListener('click',e=>{
   if(a==='out')auth.signOut();
   if(a==='tab'){S.tab=id;render()}
   if(a==='hm'){S.hm=id;render()}
+  if(a==='pick'){const c=b.dataset.c;if(id==='new'){S.newColor=c;render()}else saveSubjects(S.data.subjects.map(x=>x.id===id?{...x,color:c}:x))}
   if(a==='tog'){S.draft[id].done=!S.draft[id].done;S.dirty=true;render()}
   if(a==='submit')submitToday();
   if(a==='del'){const s=S.data.subjects.find(x=>x.id===id);if(confirm(`Remove ${s.name}? Past check-ins stay saved but stop appearing.`))saveSubjects(S.data.subjects.filter(x=>x.id!==id))}
   if(a==='theme')setPref('theme',document.documentElement.dataset.theme==='dark'?'light':'dark');
   if(a==='mode2')setPref('theme',id);if(a==='accent')setPref('accent',id);if(a==='csv')exportCSV();
 });
-document.addEventListener('input',e=>{const t=e.target;if(t.dataset.f){S.draft[t.dataset.id][t.dataset.f]=t.value;S.dirty=true}});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='nn')S.newName=t.value;
+  if(t.dataset.f){S.draft[t.dataset.id][t.dataset.f]=t.value;S.dirty=true}});
 document.addEventListener('change',e=>{
   const t=e.target,a=t.dataset.a;
   if(a==='rename'&&t.value.trim())saveSubjects(S.data.subjects.map(s=>s.id===t.dataset.id?{...s,name:t.value.trim()}:s));
-  if(a==='color')saveSubjects(S.data.subjects.map(s=>s.id===t.dataset.id?{...s,color:t.value}:s));
+  if(a==='color'){if(t.dataset.id==='new'){S.newColor=t.value;render()}else saveSubjects(S.data.subjects.map(s=>s.id===t.dataset.id?{...s,color:t.value}:s))}
   if(t.id==='md')ref().update({minDaily:Math.max(1,Number(t.value)||1)});
   if(t.id==='av'&&t.files[0])uploadAvatar(t.files[0]);
 });
