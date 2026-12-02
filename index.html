@@ -138,7 +138,6 @@ option{color:#17142e;background:#fff}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 const firebaseConfig={apiKey:"AIzaSyDThvhTDtZqtJT6zueuny6pKoKn1exg5NE",authDomain:"test-8b886.firebaseapp.com",projectId:"test-8b886",storageBucket:"test-8b886.firebasestorage.app",messagingSenderId:"917835299867",appId:"1:917835299867:web:4f2d5a3020477538384cbe",measurementId:"G-8L8YMLW31L"};
-
 const DEMO={email:"demo@streakbook.app",pass:"demo-pass-123"};
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.firestore();
@@ -239,13 +238,29 @@ async function submitToday(){
   catch(e){toast('Could not save: '+e.message)}
 }
 async function saveSubjects(subs){await ref().update({subjects:subs})}
+const UPLOAD_ENDPOINTS=['https://wild-math-8fc8.zogsa.workers.dev/','/api/upload'];
+async function sendImage(b64){
+  let last=null;
+  for(const u of UPLOAD_ENDPOINTS){
+    try{
+      let res=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:b64})});
+      if(!res.ok&&u.startsWith('http')){const fd=new FormData();fd.append('image',b64);res=await fetch(u,{method:'POST',body:fd})}
+      const r=await res.json(),url=(r&&r.data&&(r.data.url||r.data.display_url))||(r&&r.url);
+      if(url)return url;
+      last=new Error((r&&r.error&&(r.error.message||r.error))||'upload failed');
+    }catch(e){last=e}
+  }
+  throw new Error(last&&last.message==='Failed to fetch'?'could not reach the upload server':(last&&last.message)||'upload failed');
+}
 async function uploadAvatar(file){
   toast('Uploading photo…');
-  const b64=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result.split(',')[1]);fr.readAsDataURL(file)});
-  const fd=new FormData();fd.append('image',b64);
-  try{const r=await fetch('https://wild-math-8fc8.zojsa.workers.dev/',{method:'POST',body:fd}).then(r=>r.json());
-    if(!r.success)throw new Error(r.error?.message||'upload failed');await ref().update({avatar:r.data.url});toast('Photo updated')}
-  catch(e){toast('Upload failed: '+e.message)}
+  try{
+    const img=await createImageBitmap(file),sc=Math.min(1,400/Math.max(img.width,img.height)),c=document.createElement('canvas');
+    c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    const b64=c.toDataURL('image/jpeg',.85).split(',')[1];
+    const url=await sendImage(b64);
+    await ref().update({avatar:url});toast('Photo updated');
+  }catch(e){toast('Upload failed: '+e.message)}
 }
 function confetti(){
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
