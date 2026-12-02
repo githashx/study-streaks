@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#5b3df5">
-<title>Streakbook – keep your study streak alive</title>
+<meta name="description" content="Track daily study streaks across all your subjects."><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ctext y='20' font-size='20'%3E🔥%3C/text%3E%3C/svg%3E"><title>Streakbook – keep your study streak alive</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -100,6 +100,15 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-grad
 @keyframes rise{from{opacity:0;transform:translateY(20px)}}
 .enter .tile,.enter .hero,.enter .stats .card,.enter .bdg,.enter .auth>*{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
 .enter .tile:nth-child(2){animation-delay:.05s}.enter .tile:nth-child(3){animation-delay:.1s}.enter .tile:nth-child(4){animation-delay:.15s}.enter .tile:nth-child(5){animation-delay:.2s}.enter .tile:nth-child(n+6){animation-delay:.25s}
+.av{font-weight:700}.av.lg{width:72px;height:72px;font-size:28px}.avbtn{border:0;background:none;padding:0;border-radius:50%}
+.seg{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:4px;max-width:340px}
+.seg button{flex:1;border:0;background:none;padding:9px;border-radius:10px;font-weight:700;color:var(--mute)}.seg button.on{background:var(--acc);color:var(--accInk)}
+.sw{display:flex;gap:12px;flex-wrap:wrap}.sw button{width:44px;height:44px;border-radius:50%;border:3px solid var(--card);background:var(--s);box-shadow:0 0 0 2px var(--line);padding:0;transition:.2s}.sw button.on{box-shadow:0 0 0 3px var(--ink);transform:scale(1.08)}
+.lbl{margin:16px 0 8px}
+.dur{display:flex;gap:6px;flex:none}.dur input{width:84px}
+.dur select{border:1.5px solid var(--line);background:var(--bg);border-radius:14px;padding:0 8px;color:inherit}
+.tile.done select{background:color-mix(in srgb,var(--t) 16%,transparent);border-color:transparent;color:var(--t)}
+option{color:#17142e;background:#fff}
 </style>
 </head>
 <body>
@@ -140,6 +149,26 @@ const badgesHTML=()=>{const o=longestStreak(overallDates()),i=levelInfo(),h=i.m/
 const B=[['3-day streak',o>=3],['7-day streak',o>=7],['30-day streak',o>=30],['100-day streak',o>=100],['10 hours logged',h>=10],['50 hours logged',h>=50],['Level 5',i.lv>=5],['3 subjects in a day',Object.values(S.data.logs).some(l=>Object.keys(l||{}).length>=3)]];
 return `<div class="badges">${B.map(([n,ok])=>`<div class="bdg ${ok?'on':''}">${ICON.trophy}<span>${n}</span></div>`).join('')}</div>`};
 const spark=id=>{const d=subDates(id);return `<div class="spark">${[...Array(14)].map((_,i)=>`<i class="${d.has(key(addDays(new Date(),i-13)))?'on':''}"></i>`).join('')}</div>`};
+const ACCENTS={indigo:['#5b3df5','#8c78ff'],emerald:['#0b8a5d','#3fd6a0'],sunset:['#e5532d','#ff8a5c'],ocean:['#0b6fc0','#4db8ff'],rose:['#d6336c','#ff6fa0']};
+function applyTheme(){const m=localStorage.getItem('theme')||'auto',a=ACCENTS[localStorage.getItem('accent')]||ACCENTS.indigo,dark=m==='dark'||(m==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches),r=document.documentElement;
+r.dataset.theme=dark?'dark':'light';r.style.setProperty('--acc',dark?a[1]:a[0]);r.style.setProperty('--accInk',dark?'#0b0b1a':'#ffffff');const t=document.querySelector('meta[name=theme-color]');if(t)t.content=dark?'#100e26':a[0]}
+function setPref(k,v){localStorage.setItem(k,v);applyTheme();if(S.user&&S.data)ref().update({[k]:v}).catch(()=>{});render()}
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',applyTheme);
+const fmt=m=>!m?'':m<60?m+' min':Math.floor(m/60)+'h'+(m%60?' '+m%60+'m':'');
+const dispT=m=>!m?{v:'',u:'m'}:(m>=60&&m%30===0)?{v:String(m/60),u:'h'}:{v:String(m),u:'m'};
+const dispName=()=>S.data.name||(S.user.email.split('@')[0]||'').replace(/[._-]+/g,' ').replace(/^./,c=>c.toUpperCase());
+const avatar=(c='')=>S.data.avatar?`<img class="av ${c}" src="${esc(S.data.avatar)}" alt="Profile">`:`<div class="av ${c}">${esc((dispName()[0]||'?').toUpperCase())}</div>`;
+function exportCSV(){const r=['date,subject,minutes,notes'];Object.keys(S.data.logs).sort().forEach(k=>Object.entries(S.data.logs[k]||{}).forEach(([id,v])=>{const b=S.data.subjects.find(x=>x.id===id);if(b)r.push([k,b.name,v.m||0,(v.n||'').replace(/"/g,'""')].map(x=>`"${x}"`).join(','))}));
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([r.join('\n')],{type:'text/csv'}));a.download='streakbook-history.csv';a.click()}
+function settingsView(){
+  const th=localStorage.getItem('theme')||'auto',ac=localStorage.getItem('accent')||'indigo';
+  return `<div class="card"><h2 style="margin-bottom:14px">Profile</h2><div class="row" style="flex-wrap:wrap"><label style="cursor:pointer" title="Change photo"><input type="file" accept="image/*" id="av" hidden>${avatar('lg')}</label>
+<form class="row" id="nf" style="flex:1;min-width:220px"><input type="text" id="dn" maxlength="30" placeholder="Display name" value="${esc(S.data.name||'')}" aria-label="Display name"><button class="btn" type="submit">Save</button></form></div>
+<p class="mute" style="margin:12px 0 0">${esc(S.user.email)} · tap the picture to change your photo</p></div>
+<div class="card" style="margin-top:16px"><h2 style="margin-bottom:14px">Appearance</h2><div class="mute" style="margin-bottom:8px">Mode</div>
+<div class="seg">${['auto','light','dark'].map(m=>`<button class="${th===m?'on':''}" data-a="mode2" data-id="${m}">${m[0].toUpperCase()+m.slice(1)}</button>`).join('')}</div>
+<div class="mute lbl">Accent color</div><div class="sw">${Object.entries(ACCENTS).map(([k,v])=>`<button class="${ac===k?'on':''}" style="--s:${v[0]}" data-a="accent" data-id="${k}" aria-label="${k}" title="${k}"></button>`).join('')}</div></div>
+<div class="card" style="margin-top:16px"><h2 style="margin-bottom:14px">Account</h2><div class="row" style="flex-wrap:wrap"><button class="btn ghost" data-a="csv">Export history (CSV)</button><button class="btn ghost" data-a="out">Sign out</button></div></div>`}
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2400)}
 
 function currentStreak(set){let d=new Date();if(!set.has(key(d)))d=addDays(d,-1);let n=0;while(set.has(key(d))){n++;d=addDays(d,-1)}return n}
@@ -148,7 +177,7 @@ const subDates=id=>new Set(Object.keys(S.data.logs).filter(k=>S.data.logs[k]&&S.
 const overallDates=()=>new Set(Object.keys(S.data.logs).filter(k=>Object.keys(S.data.logs[k]||{}).length>=(S.data.minDaily||1)));
 
 const S={user:null,data:null,draft:{},dirty:false,tab:'today',hm:'all',mode:'in',err:'',unsub:null,shown:null};
-function initDraft(){const t=(S.data.logs||{})[TODAY()]||{};S.draft={};S.data.subjects.forEach(s=>{const l=t[s.id];S.draft[s.id]=l?{done:true,m:l.m||'',n:l.n||''}:{done:false,m:'',n:''}});S.dirty=false}
+function initDraft(){const t=(S.data.logs||{})[TODAY()]||{};S.draft={};S.data.subjects.forEach(s=>{const l=t[s.id];S.draft[s.id]=l?{done:true,...dispT(l.m),n:l.n||''}:{done:false,v:'',u:'m',n:''}});S.dirty=false}
 const ref=()=>db.collection('users').doc(S.user.uid);
 
 auth.onAuthStateChanged(u=>{
@@ -161,7 +190,8 @@ auth.onAuthStateChanged(u=>{
       await ref().set({subjects:DEFAULT_SUBJECTS,logs,minDaily:1,avatar:''});return;
     }
     S.data=snap.data();if(!S.data.logs)S.data.logs={};
-    if(!S.dirty)initDraft();else S.data.subjects.forEach(s=>{if(!S.draft[s.id])S.draft[s.id]={done:false,m:'',n:''}});
+    if(S.data.theme)localStorage.setItem('theme',S.data.theme);if(S.data.accent)localStorage.setItem('accent',S.data.accent);applyTheme();
+    if(!S.dirty)initDraft();else S.data.subjects.forEach(s=>{if(!S.draft[s.id])S.draft[s.id]={done:false,v:'',u:'m',n:''}});
     render();
   },e=>{S.err=e.message;render()});
 });
@@ -174,7 +204,7 @@ async function submitAuth(demo){
   }catch(e){S.err=e.code==='auth/operation-not-allowed'?'Enable Email/Password sign-in in the Firebase console first.':e.message.replace('Firebase: ','');render()}
 }
 async function submitToday(){
-  const t={};S.data.subjects.forEach(s=>{const d=S.draft[s.id];if(d&&d.done)t[s.id]={m:Number(d.m)||0,n:d.n||''}});
+  const t={};S.data.subjects.forEach(s=>{const d=S.draft[s.id];if(d&&d.done)t[s.id]={m:Math.round((Number(d.v)||0)*(d.u==='h'?60:1)),n:d.n||''}});
   const c=Object.keys(t).length;
   try{await ref().update({[`logs.${TODAY()}`]:c?t:firebase.firestore.FieldValue.delete()});S.dirty=false;
     if(c){confetti();toast(`Saved. ${c} subject${c>1?'s':''} done today 🎉`)}else toast('Today cleared')}
@@ -221,14 +251,14 @@ function weekStrip(){const o=overallDates();let h='';for(let i=6;i>=0;i--){const
 function todayView(){
   const subs=S.data.subjects,o=overallDates(),cur=currentStreak(o),dn={};subs.forEach(s=>dn[s.id]=!!S.draft[s.id]?.done);
   const n=Object.values(dn).filter(Boolean).length,h=new Date().getHours(),gr=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
-  const nm=(S.user.email.split('@')[0]||'').replace(/[._-]+/g,' ').replace(/^./,c=>c.toUpperCase());
+  const nm=dispName();
   const msg=cur===0?'Start your streak today.':cur<3?'Nice start. Keep it going.':cur<7?'Momentum is building.':cur<30?"You're on fire.":'Unstoppable.';
   const tiles=subs.map(s=>{const d=S.draft[s.id]||{},set=subDates(s.id);
     return `<div class="tile ${d.done?'done':''}" style="--c:${s.color};--t:${onC(s.color)}">
 <div class="row sp"><div><div class="row"><span class="dot"></span><h3>${esc(s.name)}</h3></div>
 <div class="pills" style="margin-top:8px"><span>${ICON.flame} ${currentStreak(set)} now</span><span>${ICON.trophy} ${longestStreak(set)} best</span></div><div style="margin-top:12px">${spark(s.id)}</div></div>
 <button class="chk" data-a="tog" data-id="${s.id}" aria-pressed="${!!d.done}" aria-label="Mark ${esc(s.name)} done">${d.done?ICON.check:''}</button></div>
-${d.done?`<div class="row"><input type="number" min="0" placeholder="Minutes" style="max-width:110px" data-f="m" data-id="${s.id}" value="${esc(d.m)}"><input type="text" placeholder="What did you cover?" data-f="n" data-id="${s.id}" value="${esc(d.n)}"></div>`:''}</div>`}).join('');
+${d.done?`<div class="row"><div class="dur"><input type="number" min="0" step="any" placeholder="Time" aria-label="Time studied" data-f="v" data-id="${s.id}" value="${esc(d.v)}"><select data-f="u" data-id="${s.id}" aria-label="Unit"><option value="m"${d.u!=='h'?' selected':''}>min</option><option value="h"${d.u==='h'?' selected':''}>hr</option></select></div><input type="text" placeholder="What did you cover?" data-f="n" data-id="${s.id}" value="${esc(d.n)}"></div>`:''}</div>`}).join('');
   return `<div class="card hero"><div class="ringbox ${o.has(TODAY())?'lit':''}">${ring(subs,dn)}<div class="ctr"><span class="fl">${ICON.flame}</span><span class="num big" id="cnt" data-to="${cur}">${cur}</span><span class="mute">day streak</span></div></div>
 <div><div class="mute">${gr}, ${esc(nm)}</div><h1>${msg}</h1><div class="mute">${n} of ${subs.length} subjects today · best ever ${longestStreak(o)} days</div>${weekStrip()}${levelBar()}
 <button class="btn" style="width:100%;font-size:17px" data-a="submit">Submit today's study</button></div></div>
@@ -241,12 +271,12 @@ function heatView(){
     const l=logs[k]||{};let style='';
     if(sel){if(l[sel.id])style=`background:${sel.color}`}
     else{const c=Object.keys(l).length;if(c)style=`background:var(--acc);opacity:${Math.min(1,.35+.65*c/Math.max(3,subs.length/1.5))}`}
-    cells+=`<i style="${style}" title="${esc(k+(sel?(l[sel.id]?' – done'+(l[sel.id].m?' ('+l[sel.id].m+' min)':''):''):(Object.keys(l).length?' – '+Object.keys(l).length+' subjects':'')))}"></i>`}
+    cells+=`<i style="${style}" title="${esc(k+(sel?(l[sel.id]?' – done'+(l[sel.id].m?' ('+fmt(l[sel.id].m)+')':''):''):(Object.keys(l).length?' – '+Object.keys(l).length+' subjects':'')))}"></i>`}
   const chips=`<button class="chip ${!sel?'on':''}" data-a="hm" data-id="all">All subjects</button>`+subs.map(s=>`<button class="chip ${sel&&sel.id===s.id?'on':''}" data-a="hm" data-id="${s.id}">${esc(s.name)}</button>`).join('');
   const days=Object.keys(logs).filter(k=>Object.keys(logs[k]||{}).length).length;
   const mins=Object.values(logs).reduce((a,l)=>a+Object.values(l||{}).reduce((b,v)=>b+(v.m||0),0),0);
   const wk=[...Array(7)].filter((_,i)=>overallDates().has(key(addDays(new Date(),-i)))).length;
-  const recent=Object.keys(logs).sort().reverse().slice(0,8).map(k=>`<div class="row" style="align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)"><b style="min-width:92px">${k}</b><div>${Object.entries(logs[k]||{}).map(([id,v])=>{const s=subs.find(x=>x.id===id);return s?`<div><span style="color:${s.color}">●</span> ${esc(s.name)}${v.m?` · ${v.m} min`:''}${v.n?` — <span class="mute">${esc(v.n)}</span>`:''}</div>`:''}).join('')}</div></div>`).join('');
+  const recent=Object.keys(logs).sort().reverse().slice(0,8).map(k=>`<div class="row" style="align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)"><b style="min-width:92px">${k}</b><div>${Object.entries(logs[k]||{}).map(([id,v])=>{const s=subs.find(x=>x.id===id);return s?`<div><span style="color:${s.color}">●</span> ${esc(s.name)}${v.m?` · ${fmt(v.m)}`:''}${v.n?` — <span class="mute">${esc(v.n)}</span>`:''}</div>`:''}).join('')}</div></div>`).join('');
   return `<div class="stats"><div class="card"><span class="num">${days}</span><span class="mute">days studied</span></div><div class="card"><span class="num">${Math.round(mins/60*10)/10}h</span><span class="mute">time logged</span></div><div class="card"><span class="num">${wk}/7</span><span class="mute">this week</span></div></div>
 ${badgesHTML()}<div class="card"><h2 style="margin-bottom:12px">Last 16 weeks</h2><div class="chips">${chips}</div><div class="hm">${cells}</div></div>
 <div class="card" style="margin-top:16px"><h2 style="margin-bottom:8px">Recent days</h2>${recent||'<p class="mute">Nothing logged yet. Submit today\'s study to start your history.</p>'}</div>`}
@@ -260,13 +290,12 @@ function subjectsView(){
 <div class="card" style="margin-top:16px"><h2 style="margin-bottom:8px">Daily goal</h2><div class="row" style="flex-wrap:wrap"><span>Count a day toward the streak after</span><input type="number" id="md" min="1" max="${S.data.subjects.length}" value="${S.data.minDaily||1}" style="width:76px"><span>subject(s)</span></div></div>`}
 
 function appView(){
-  const t=[['today','Today'],['history','History'],['subjects','Subjects']];
+  const t=[['today','Today'],['history','History'],['subjects','Subjects'],['settings','Settings']];
   return `<div class="top"><div class="brand">${ICON.book} Streakbook</div><div class="row">
 <button class="btn ghost sm" data-a="theme" aria-label="Toggle dark mode">${ICON.moon}</button>
-<label style="cursor:pointer" title="Change profile photo"><input type="file" accept="image/*" id="av" hidden>${S.data.avatar?`<img class="av" src="${esc(S.data.avatar)}" alt="Profile">`:`<div class="av">📷</div>`}</label>
-<button class="btn ghost sm" data-a="out">Sign out</button></div></div>
+<button class="avbtn" data-a="tab" data-id="settings" aria-label="Open settings">${avatar()}</button></div></div>
 <div class="tabs">${t.map(([k,l])=>`<button class="${S.tab===k?'on':''}" data-a="tab" data-id="${k}">${l}</button>`).join('')}</div>
-${S.tab==='today'?todayView():S.tab==='history'?heatView():subjectsView()}`}
+${S.tab==='today'?todayView():S.tab==='history'?heatView():S.tab==='settings'?settingsView():subjectsView()}`}
 
 function render(){
   const a=document.activeElement,keep=a&&a.id?a.id:null,pos=a&&a.selectionStart;
@@ -279,6 +308,7 @@ function render(){
 document.addEventListener('submit',e=>{
   e.preventDefault();
   if(e.target.id==='af')submitAuth(false);
+  if(e.target.id==='nf'){ref().update({name:$('#dn').value.trim().slice(0,30)});toast('Name saved')}
   if(e.target.id==='addf'){const n=$('#nn').value.trim();if(n)saveSubjects([...S.data.subjects,{id:uid(),name:n,color:$('#nc').value}])}
 });
 document.addEventListener('click',e=>{
@@ -291,7 +321,8 @@ document.addEventListener('click',e=>{
   if(a==='tog'){S.draft[id].done=!S.draft[id].done;S.dirty=true;render()}
   if(a==='submit')submitToday();
   if(a==='del'){const s=S.data.subjects.find(x=>x.id===id);if(confirm(`Remove ${s.name}? Past check-ins stay saved but stop appearing.`))saveSubjects(S.data.subjects.filter(x=>x.id!==id))}
-  if(a==='theme'){const r=document.documentElement,dark=getComputedStyle(r).getPropertyValue('--bg').trim()==='#100e26';r.dataset.theme=dark?'light':'dark';localStorage.setItem('theme',r.dataset.theme)}
+  if(a==='theme')setPref('theme',document.documentElement.dataset.theme==='dark'?'light':'dark');
+  if(a==='mode2')setPref('theme',id);if(a==='accent')setPref('accent',id);if(a==='csv')exportCSV();
 });
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset.f){S.draft[t.dataset.id][t.dataset.f]=t.value;S.dirty=true}});
 document.addEventListener('change',e=>{
@@ -301,7 +332,7 @@ document.addEventListener('change',e=>{
   if(t.id==='md')ref().update({minDaily:Math.max(1,Number(t.value)||1)});
   if(t.id==='av'&&t.files[0])uploadAvatar(t.files[0]);
 });
-const th=localStorage.getItem('theme');if(th)document.documentElement.dataset.theme=th;
+applyTheme();
 render();
 </script>
 </body>
