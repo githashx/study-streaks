@@ -6,14 +6,14 @@
 <meta name="theme-color" content="#5b3df5">
 <meta name="description" content="Track daily study streaks across all your subjects."><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ctext y='20' font-size='20'%3E🔥%3C/text%3E%3C/svg%3E"><title>Streakbook – keep your study streak alive</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f6f4ff;--card:#fff;--ink:#1d1a3a;--mute:#6b6890;--line:#e4e0f7;--acc:#5b3df5;--accInk:#fff;--cell:#ebe8fa;--flame:#ff6a3d;--sh:0 10px 30px -12px rgba(60,40,160,.25)}
 :root[data-theme=dark]{--bg:#100e26;--card:#1a1738;--ink:#f0eeff;--mute:#9a97c4;--line:#2b2758;--acc:#8c78ff;--accInk:#10082e;--cell:#26224d;--sh:0 10px 30px -12px rgba(0,0,0,.6)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#100e26;--card:#1a1738;--ink:#f0eeff;--mute:#9a97c4;--line:#2b2758;--acc:#8c78ff;--accInk:#10082e;--cell:#26224d;--sh:0 10px 30px -12px rgba(0,0,0,.6)}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'DM Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-h1,h2,h3,.num{font-family:'Bricolage Grotesque','DM Sans',sans-serif;margin:0;letter-spacing:-.025em}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Inter',system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+h1,h2,h3,.num{font-family:'Plus Jakarta Sans','Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;margin:0;letter-spacing:-.015em;font-weight:700}
 button,input{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .wrap{max-width:1000px;margin:0 auto;padding:16px 16px 110px}
@@ -191,7 +191,7 @@ function rankInfo(xp){let i=0;RANKS.forEach((r,j)=>{if(xp>=r[1])i=j});const [n,l
   if(!nx)return{i,n,c,div:'★',label:n,pct:100,need:0,next:'',score:i*3+2};
   const st=(nx[1]-lo)/3,d=Math.min(2,Math.floor((xp-lo)/st)),lo2=lo+d*st;
   return{i,n,c,div:['III','II','I'][d],label:n+' '+['III','II','I'][d],pct:Math.round((xp-lo2)/st*100),need:Math.ceil(lo2+st-xp),next:d===2?nx[0]+' III':n+' '+['II','I'][d],score:i*3+d}}
-const emblem=(c,t)=>`<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 2 42 9v14c0 11-8 19-18 23C14 42 6 34 6 23V9z" fill="${c}"/><path d="M24 7 37 12v11c0 8.500-6 14.500-13 18-7-3.500-13-9.500-13-18V12z" fill="#fff" fill-opacity=".22"/><text x="24" y="30" text-anchor="middle" font-size="15" font-weight="800" fill="#fff" font-family="Bricolage Grotesque,sans-serif">${t}</text></svg>`;
+const emblem=(c,t)=>`<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 2 42 9v14c0 11-8 19-18 23C14 42 6 34 6 23V9z" fill="${c}"/><path d="M24 7 37 12v11c0 8.500-6 14.500-13 18-7-3.500-13-9.500-13-18V12z" fill="#fff" fill-opacity=".22"/><text x="24" y="30" text-anchor="middle" font-size="15" font-weight="800" fill="#fff" font-family="Plus Jakarta Sans,Inter,sans-serif">${t}</text></svg>`;
 const rankBar=()=>{const r=rankInfo(levelInfo().xp);return `<div class="rank"><div class="emb">${emblem(r.c,r.div)}</div><div style="flex:1"><div class="row sp"><b>${r.label}</b><span class="mute">${r.next?r.need+' XP to '+r.next:'Top rank reached'}</span></div><div class="bar"><i style="width:${r.pct}%;background:${r.c}"></i></div></div></div>`};
 const rankLadder=()=>{const r=rankInfo(levelInfo().xp);return `<div class="card" style="margin-bottom:16px"><div class="row sp" style="margin-bottom:12px;flex-wrap:wrap"><h2>Ranks</h2><span class="mute">+10 XP per subject · +1 XP per 5 min</span></div><div class="ladder">${RANKS.map((x,j)=>`<div class="rg ${j===r.i?'now':j<r.i?'done':''}">${emblem(x[2],j===6?'★':'')}<b>${x[0]}</b><span class="mute">${x[1]} XP</span></div>`).join('')}</div></div>`};
 const PALETTE=['#3b6cf6','#0ea5e9','#0e9aa7','#1fa971','#84b51a','#e0a800','#e08a00','#e5603a','#e5484d','#d6409f','#8e4ec6','#6b7280'];
